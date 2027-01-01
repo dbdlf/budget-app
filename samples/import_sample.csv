@@ -1,0 +1,8 @@
+date,type,category,amount,memo,tags
+2024-01-01,income,salary,3000000,월급,
+2024-01-03,expense,rent,150000,월세,고정
+2024-01-12,expense,transport,20000,택시,
+2024-01-15,expense,food,15000,점심,"meal,회사"
+2024-01-20,expense,food,30000,"치킨, 콜라",meal
+2024-13-40,expense,food,5000,날짜 오류 예시,
+2024-01-21,expense,hobby,8000,등록 안 된 카테고리 예시,

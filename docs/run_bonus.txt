@@ -1,0 +1,46 @@
+$ python -m budget_app recurring add
+타입(income/expense): income
+매달 며칠(1~31): 25
+카테고리: salary
+금액(양수): 3000000
+메모(선택): 월급
+태그(쉼표로 구분, 없으면 엔터): 
+[저장 완료] id=RC-0001 (적용하기: recurring apply --month YYYY-MM)
+
+$ python -m budget_app recurring add
+타입(income/expense): expense
+매달 며칠(1~31): 31
+카테고리: rent
+금액(양수): 500000
+메모(선택): 월세
+태그(쉼표로 구분, 없으면 엔터): 고정
+[저장 완료] id=RC-0002 (적용하기: recurring apply --month YYYY-MM)
+
+$ python -m budget_app recurring list
+ID      | 반복일    | 타입    | 카테고리  |            금액 | 메모 #태그
+--------+-----------+---------+-----------+-----------------+-----------
+RC-0001 | 매달 25일 | income  | salary    |       3,000,000 | 월급
+RC-0002 | 매달 31일 | expense | rent      |         500,000 | 월세 #고정
+
+$ python -m budget_app recurring apply --month 2024-02
+날짜       | 타입    | 카테고리  |            금액 | 메모 #태그
+-----------+---------+-----------+-----------------+-----------
+2024-02-25 | income  | salary    |       3,000,000 | 월급
+2024-02-29 | expense | rent      |         500,000 | 월세 #고정
+[완료] 2024-02 반복 내역 created=2, skipped=0
+
+$ python -m budget_app recurring apply --month 2024-02
+[건너뜀] RC-0001: 2024-02에 이미 만들었습니다.
+[건너뜀] RC-0002: 2024-02에 이미 만들었습니다.
+[완료] 2024-02 반복 내역 created=0, skipped=2
+
+$ python -m budget_app backup
+[백업 완료] data\backups\backup_20270101_181236.zip
+
+$ cat data/app.log | tail -6
+2027-01-01 18:12:36,690 INFO recurring_apply 시작
+2027-01-01 18:12:36,694 INFO recurring_apply 소요 2.6ms
+2027-01-01 18:12:36,694 INFO recurring_apply 완료 (결과 0)
+2027-01-01 18:12:36,899 INFO backup 시작
+2027-01-01 18:12:36,940 INFO backup 소요 40.1ms
+2027-01-01 18:12:36,940 INFO backup 완료 (결과 0)

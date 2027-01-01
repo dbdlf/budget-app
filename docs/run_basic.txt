@@ -1,0 +1,84 @@
+$ python -m budget_app import --from import.csv
+[안내] data 폴더에 저장 파일을 만들었습니다: transactions.jsonl, categories.jsonl, budgets.jsonl, recurring.jsonl, sequences.jsonl
+[안내] 기본 카테고리를 등록했습니다: food, transport, rent, shopping, salary, etc
+[건너뜀] 7번째 줄: 날짜 형식이 올바르지 않습니다 (YYYY-MM-DD).
+[건너뜀] 8번째 줄: 등록되지 않은 카테고리입니다: 'hobby'
+[완료] imported=5, skipped=2
+
+$ python -m budget_app add
+날짜(YYYY-MM-DD): 2024-13-40
+[오류] 날짜 형식이 올바르지 않습니다 (YYYY-MM-DD).
+[힌트] 예: 2024-01-15
+날짜(YYYY-MM-DD): 2024-01-22
+타입(income/expense): expense
+카테고리: food
+금액(양수): 12000
+메모(선택): 저녁
+태그(쉼표로 구분, 없으면 엔터): meal,친구
+[저장 완료] id=TX-000006
+
+$ python -m budget_app list --limit 3
+ID        | 날짜       | 타입    | 카테고리  |            금액 | 메모 #태그
+----------+------------+---------+-----------+-----------------+-----------
+TX-000006 | 2024-01-22 | expense | food      |          12,000 | 저녁 #meal #친구
+TX-000005 | 2024-01-20 | expense | food      |          30,000 | 치킨, 콜라 #meal
+TX-000004 | 2024-01-15 | expense | food      |          15,000 | 점심 #meal #회사
+(최신순 3건)
+
+$ python -m budget_app search --category food --tag meal -q 점심
+ID        | 날짜       | 타입    | 카테고리  |            금액 | 메모 #태그
+----------+------------+---------+-----------+-----------------+-----------
+TX-000004 | 2024-01-15 | expense | food      |          15,000 | 점심 #meal #회사
+(최신순 1건)
+
+$ python -m budget_app search --from 2024-01-10 --to 2024-01-20
+ID        | 날짜       | 타입    | 카테고리  |            금액 | 메모 #태그
+----------+------------+---------+-----------+-----------------+-----------
+TX-000005 | 2024-01-20 | expense | food      |          30,000 | 치킨, 콜라 #meal
+TX-000004 | 2024-01-15 | expense | food      |          15,000 | 점심 #meal #회사
+TX-000003 | 2024-01-12 | expense | transport |          20,000 | 택시
+(최신순 3건)
+
+$ python -m budget_app update --id TX-000004 --amount 18000 --memo 회식
+[수정 완료] id=TX-000004
+ID        | 날짜       | 타입    | 카테고리  |            금액 | 메모 #태그
+----------+------------+---------+-----------+-----------------+-----------
+TX-000004 | 2024-01-15 | expense | food      |          18,000 | 회식 #meal #회사
+
+$ python -m budget_app delete --id TX-000003
+[삭제 완료] id=TX-000003 (2024-01-12 expense transport 20,000원)
+
+$ python -m budget_app delete --id TX-000099
+[오류] 없는 데이터입니다: id='TX-000099'
+[힌트] list나 search로 id를 확인하세요.
+(종료 코드 1)
+
+$ python -m budget_app category add --name cafe
+[저장 완료] category=cafe
+
+$ python -m budget_app category remove --name food
+[오류] 사용 중인 카테고리라 지울 수 없습니다: food (거래 3건, 반복 내역 0건)
+[힌트] 옮길 곳을 정하세요: category remove --name food --replace-with <카테고리>
+(종료 코드 1)
+
+$ python -m budget_app category remove --name food --replace-with cafe
+[삭제 완료] category=food (3건 옮김)
+
+$ python -m budget_app category list
+- transport
+- rent
+- shopping
+- salary
+- etc
+- cafe
+
+$ python -m budget_app export --out export.csv --month 2024-01
+[완료] export.csv (5 records)
+
+$ cat export.csv
+date,type,category,amount,memo,tags
+2024-01-01,income,salary,3000000,월급,
+2024-01-03,expense,rent,150000,월세,고정
+2024-01-15,expense,cafe,18000,회식,"meal,회사"
+2024-01-20,expense,cafe,30000,"치킨, 콜라",meal
+2024-01-22,expense,cafe,12000,저녁,"meal,친구"
