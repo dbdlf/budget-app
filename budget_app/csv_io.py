@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
@@ -15,6 +16,19 @@ COLUMNS = ("date", "type", "category", "amount", "memo", "tags")
 REQUIRED_COLUMNS = COLUMNS[:4]
 
 CsvRow = dict[str, str]
+
+# 엑셀이 수식으로 실행하는 시작 글자. 이미 작은따옴표가 붙은 값도 함께 잡아야 원래대로 되돌릴 수 있다.
+_FORMULA_RE = re.compile(r"'*\s*[=+\-@]")
+
+
+def _escape_formula(value: str) -> str:
+    """'=1+1' 같은 글이 엑셀에서 수식으로 실행되지 않게 앞에 작은따옴표를 붙인다."""
+    return f"'{value}" if _FORMULA_RE.match(value) else value
+
+
+def _unescape_formula(value: str) -> str:
+    """_escape_formula가 붙인 작은따옴표 하나를 뗀다. 그 밖의 작은따옴표는 그대로 둔다."""
+    return value[1:] if value.startswith("'") and _FORMULA_RE.match(value) else value
 
 
 def read_rows(path: Path) -> Iterator[tuple[int, CsvRow | None]]:
@@ -38,7 +52,10 @@ def read_rows(path: Path) -> Iterator[tuple[int, CsvRow | None]]:
                 if None in row:
                     yield reader.line_num, None
                 else:
-                    yield reader.line_num, {name: row.get(name) or "" for name in COLUMNS}
+                    values = {name: row.get(name) or "" for name in COLUMNS}
+                    for name in ("category", "memo", "tags"):
+                        values[name] = _unescape_formula(values[name])
+                    yield reader.line_num, values
     except UnicodeDecodeError as error:
         raise ValidationError(
             f"UTF-8로 읽을 수 없는 CSV입니다: {path}",
@@ -58,9 +75,8 @@ def write_transactions(path: Path, transactions: Iterable[Transaction]) -> int:
         writer = csv.writer(text, lineterminator="\n")
         writer.writerow(COLUMNS)
         for tx in transactions:
-            writer.writerow(
-                (tx.date, tx.type, tx.category, tx.amount, tx.memo, ",".join(tx.tags))
-            )
+            category, memo, tags = map(_escape_formula, (tx.category, tx.memo, ",".join(tx.tags)))
+            writer.writerow((tx.date, tx.type, category, tx.amount, memo, tags))
             count += 1
         # detach하지 않으면 TextIOWrapper가 정리될 때 atomic_writer의 파일까지 닫는다.
         text.detach()
