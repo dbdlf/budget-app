@@ -17,8 +17,8 @@ REQUIRED_COLUMNS = COLUMNS[:4]
 
 CsvRow = dict[str, str]
 
-# 엑셀이 수식으로 실행하는 시작 글자. 이미 작은따옴표가 붙은 값도 함께 잡아야 원래대로 되돌릴 수 있다.
-_FORMULA_RE = re.compile(r"'*\s*[=+\-@]")
+# 엑셀이 수식으로 실행하는 시작 글자. 한국어·일본어 환경에서는 전각 기호도 수식이 될 수 있다. 이미 작은따옴표가 붙은 값도 함께 잡아야 원래대로 되돌릴 수 있다.
+_FORMULA_RE = re.compile(r"'*\s*[=+\-@＝＋－＠]")
 
 
 def _escape_formula(value: str) -> str:

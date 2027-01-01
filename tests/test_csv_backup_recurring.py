@@ -60,7 +60,9 @@ class CsvTest(CliTestCase):
         self.assertIn('쉼표, "따옴표" #a #b', self.ok("list"))
 
     def test_formula_like_text_is_neutralized_and_restored(self) -> None:
-        memos = ["=1+1", "+1 행사", "-할인", "@회사", "'=이미 따옴표", "'평범한 따옴표", "a=b"]
+        memos = ["=1+1", "+1 행사", "-할인", "@회사", "'=이미 따옴표", "＝1+1", "＋1", "－1", "＠회사"]
+        plain = ["'평범한 따옴표", "a=b"]
+        memos += plain
         for memo in memos:
             self.add("2024-01-20", "expense", "food", 1, memo, "=x")
         original = self.read("transactions.jsonl")
@@ -68,7 +70,7 @@ class CsvTest(CliTestCase):
         self.ok("export", "--out", str(out), "--month", "2024-01")
         for line, memo in zip(out.read_text(encoding="utf-8").splitlines()[1:], memos):
             written = line.split(",")[4]
-            self.assertEqual(written, memo if memo in memos[5:] else f"'{memo}")
+            self.assertEqual(written, memo if memo in plain else f"'{memo}")
             self.assertTrue(line.endswith(",'=x"))
         self.data = self.root / "copy"
         self.ok("import", "--from", str(out))
