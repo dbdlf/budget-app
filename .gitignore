@@ -1,0 +1,40 @@
+# 비밀값 (devkit 훅의 금지 파일 목록과 같게 맞춘다)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+
+# Claude Code 개인 파일
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS · 편집기
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+
+# 프로그램이 만드는 개인 가계부 데이터(거래·예산·로그·백업)
+/data/
+*.tmp

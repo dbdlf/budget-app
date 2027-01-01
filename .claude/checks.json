@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "name": "compile",
+      "paths": ["*.py"],
+      "run": "python3 -m compileall -q -x \"(\\.venv|venv|build)\" .",
+      "windows": "py -3 -m compileall -q -x \"(\\.venv|venv|build)\" ."
+    },
+    {
+      "name": "unittest",
+      "paths": ["*.py"],
+      "run": "python3 -m unittest discover -s tests -t .",
+      "windows": "py -3 -m unittest discover -s tests -t .",
+      "if_exists": "tests"
+    }
+  ]
+}
